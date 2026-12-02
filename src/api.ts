@@ -1,0 +1,1403 @@
+import {
+  localCreateProperty,
+  localCreatePropertyImage,
+  localDeleteProperty,
+  localDeletePropertyImage,
+  localGetProperty,
+  localGetPropertyImage,
+  localListProperties,
+  localListPropertyImages,
+  localUpdateProperty,
+} from './data/propertyLocalDb';
+
+export interface ApiContact {
+  id: number;
+  name: string;
+  first_name: string;
+  last_name: string;
+  phone: string | null;
+  email: string | null;
+  business_name: string | null;
+  contact_type: string;
+  is_lead: number;
+  avatar_color: string;
+  avatar_data: string | null;
+  assigned_to: number | null;
+  assigned_to_name: string | null;
+  assigned_to_avatar: string | null;
+  notes: string | null;
+  custom_fields: Record<string, unknown>;
+  created_at: string | null;
+  last_activity_at: string | null;
+  updated_at: string | null;
+  tags: string[];
+  tag_ids: number[];
+  followers: ApiFollower[];
+}
+
+export interface StaffCallVoicemail {
+  inboundTimeout: number;
+  forwardNumber: string;
+  missedTextBack: string;
+  enableRecording: boolean;
+}
+
+export interface StaffAvailabilitySchedule {
+  active: boolean;
+  start: string;
+  end: string;
+}
+
+export interface StaffAvailability {
+  timezone: string;
+  schedule: Record<string, StaffAvailabilitySchedule>;
+  bufferTime: string;
+  outOfOffice: boolean;
+}
+
+export interface StaffCalendarConfig {
+  primaryCalendar: string;
+  conflictCalendars: string[];
+  syncMode: '1-way' | '2-way';
+  autoConfirm: boolean;
+}
+
+export interface ApiStaffUser {
+  id: number;
+  first_name: string;
+  last_name: string;
+  full_name: string;
+  email: string | null;
+  phone: string | null;
+  extension: string | null;
+  password: string | null;
+  user_type: 'Admin' | 'Dealer' | 'Follower';
+  manager_id: number | null;
+  system_id: string | null;
+  calendar: string | null;
+  restrict_data: number;
+  signature: string | null;
+  avatar_data: string | null;
+  personal_calendar: string | null;
+  call_voicemail: StaffCallVoicemail;
+  availability: StaffAvailability;
+  calendar_config: StaffCalendarConfig;
+  permissions: Record<string, boolean>;
+  /** 1 = approved (can log in), 0 = waiting for admin approval. */
+  approved?: number;
+  created_at: string | null;
+  updated_at: string | null;
+}
+
+export interface StaffInput {
+  first_name?: string;
+  last_name?: string;
+  email?: string;
+  password?: string;
+  phone?: string;
+  extension?: string;
+  user_type?: 'Admin' | 'Dealer' | 'Follower';
+  manager_id?: number | null;
+  system_id?: string;
+  calendar?: string;
+  restrict_data?: boolean;
+  signature?: string;
+  avatar_data?: string | null;
+  personal_calendar?: string;
+  call_voicemail?: StaffCallVoicemail;
+  availability?: StaffAvailability;
+  calendar_config?: StaffCalendarConfig;
+  permissions?: Record<string, boolean>;
+}
+
+export interface ApiTag {
+  id: number;
+  name: string;
+  color: string;
+}
+
+export interface ApiFollower {
+  id: number;
+  first_name: string;
+  last_name: string;
+  full_name: string;
+  user_type: 'Admin' | 'Dealer' | 'Follower';
+  avatar_data: string | null;
+}
+
+export interface ApiNotification {
+  id: number;
+  contact_id: number | null;
+  type: string;
+  title: string;
+  detail: string;
+  is_read: number;
+  created_at: string;
+  contact_name: string | null;
+}
+
+export type DealerLeadStatus = 'non_contacted' | 'contacted' | 'closed' | 'customer' | 'rejected';
+
+export interface DealerDashboardDealer {
+  dealer_id: number;
+  full_name: string;
+  email: string | null;
+  phone: string | null;
+  avatar_data: string | null;
+  total: number;
+  non_contacted: number;
+  contacted: number;
+  closed: number;
+  customer: number;
+  rejected: number;
+}
+
+export interface DealerLead {
+  contact_id: number;
+  name: string;
+  phone: string | null;
+  email: string | null;
+  business_name: string | null;
+  created_at: string | null;
+  status: DealerLeadStatus;
+  response_channel: string;
+  response_note: string | null;
+  contacted_at: string | null;
+  responded_at: string | null;
+  closed_at: string | null;
+  updated_at: string | null;
+  tags: string[];
+  tag_ids: number[];
+}
+
+export interface DealerDashboardSummary {
+  dealers: DealerDashboardDealer[];
+  unassigned: number;
+}
+
+export interface ApiSmartList {
+  id: number;
+  name: string;
+  filters: string[];
+  sort_by: string;
+  fields: string[];
+  members: number[];
+  dealer_id: number | null;
+  dealer_name: string | null;
+  shared_all: boolean;
+  shared_user_ids: number[];
+  created_by: number;
+  created_by_name: string;
+  created_at: string | null;
+  updated_at: string | null;
+}
+
+export interface SmartListInput {
+  user_id: number;
+  name: string;
+  filters?: string[];
+  sort_by?: string;
+  fields?: string[];
+  members?: number[];
+  dealer_id?: number | null;
+  shared_all?: boolean;
+  shared_user_ids?: number[];
+}
+
+export interface ApiSmartForm {
+  id: number;
+  name: string;
+  updated_by: string | null;
+  elements: unknown[];
+  header: Record<string, unknown> | null;
+  cols: number;
+  campaign_id: number | null;
+  created_at: string | null;
+  updated_at: string | null;
+}
+
+export interface SmartFormInput {
+  name: string;
+  updated_by?: string;
+  elements?: unknown;
+  header?: unknown;
+  cols?: number;
+  campaign_id?: number | null;
+}
+
+/** Saved sales tax invoice row (GET /invoices). */
+export interface ApiInvoice {
+  id: number;
+  invoice_no: string;
+  dated: string;
+  strn: string;
+  address: string;
+  customer_name: string;
+  qty: number;
+  motorcycle: string;
+  model_year: string;
+  colour: string;
+  engine_no: string;
+  chassis_no: string;
+  value_excl: number;
+  tax_rate: number;
+  tax_payable: number;
+  value_incl: number;
+  created_by: number | null;
+  created_at: string | null;
+  updated_at: string | null;
+}
+
+/** Payload for creating/updating a sales tax invoice. */
+export interface InvoiceInput {
+  invoice_no: string;
+  dated?: string;
+  strn?: string;
+  address?: string;
+  customer_name?: string;
+  qty?: number;
+  motorcycle?: string;
+  model_year?: string;
+  colour?: string;
+  engine_no?: string;
+  chassis_no?: string;
+  value_excl?: number;
+  tax_rate?: number;
+  tax_payable?: number;
+  value_incl?: number;
+  created_by?: number | null;
+}
+
+/* ------------------- RECEIPT VOUCHERS ------------------- */
+
+/** Saved receipt voucher row (GET /receipts). */
+export interface ApiReceipt {
+  id: number;
+  receipt_no: string;
+  reg_no: string;
+  dated: string;
+  received_from: string;
+  amount: number;
+  amount_words: string;
+  payment_type: string;
+  payment_via: string;
+  previous_balance: number;
+  current_balance: number;
+  file_details: string;
+  created_by: number | null;
+  created_at: string | null;
+  updated_at: string | null;
+}
+
+/** Payload for creating/updating a receipt voucher. */
+export interface ReceiptInput {
+  receipt_no: string;
+  reg_no?: string;
+  dated?: string;
+  received_from?: string;
+  amount?: number;
+  amount_words?: string;
+  payment_type?: string;
+  payment_via?: string;
+  previous_balance?: number;
+  current_balance?: number;
+  file_details?: string;
+  created_by?: number | null;
+}
+
+/* ------------------- ACCOUNT STATEMENTS ------------------- */
+
+/** One ledger row inside an account statement. */
+export interface ApiStatementRow {
+  id: number;
+  seq: number;
+  description: string;
+  inst_no: string;
+  due_date: string;
+  due_amount: number;
+  paid_amount: number;
+  paid_date: string;
+  outstanding: number;
+  receipt_id: number | null;
+}
+
+/** Saved account statement (GET /account-statements). */
+export interface ApiAccountStatement {
+  id: number;
+  registration_no: string;
+  booking_date: string;
+  member_name: string;
+  file_no: string;
+  so: string;
+  plot_size: string;
+  cnic: string;
+  file_type: string;
+  address: string;
+  block: string;
+  phone_no: string;
+  street: string;
+  file_status: string;
+  cost_of_land: number;
+  remarks: string;
+  rows: ApiStatementRow[];
+  received_amount: number;
+  balance: number;
+  payment_progress: number;
+  generated_on: string;
+  created_by: number | null;
+  created_at: string | null;
+  updated_at: string | null;
+}
+
+/** Payload for creating/updating an account statement. */
+export interface AccountStatementInput {
+  registration_no?: string;
+  booking_date?: string;
+  member_name?: string;
+  file_no?: string;
+  so?: string;
+  plot_size?: string;
+  cnic?: string;
+  file_type?: string;
+  address?: string;
+  block?: string;
+  phone_no?: string;
+  street?: string;
+  file_status?: string;
+  cost_of_land?: number;
+  remarks?: string;
+  created_by?: number | null;
+}
+
+/** Payload for creating/updating a ledger row. */
+export interface StatementRowInput {
+  seq?: number;
+  description?: string;
+  inst_no?: string;
+  due_date?: string;
+  due_amount?: number;
+  paid_amount?: number;
+  paid_date?: string;
+  receipt_id?: number | null;
+}
+
+export interface DealerLeadFilter {
+  type: 'all' | 'days' | 'weeks' | 'months' | 'years' | 'range';
+  value?: number;
+  from?: string;
+  to?: string;
+}
+
+/* ------------------- PORTAL SUBMISSIONS (dealership + inquiries) ------------------- */
+
+export type PortalSubmissionType = 'dealership' | 'inquiry';
+
+/** Row of the shared portal store (dealership applications + support tickets). */
+export interface ApiPortalSubmission {
+  id: number;
+  type: PortalSubmissionType;
+  code: string;
+  name: string;
+  email: string;
+  phone: string;
+  business_name: string;
+  address: string;
+  years_in_business: string;
+  oem_dealer: string;
+  province: string;
+  city: string;
+  property_ownership: string;
+  structure: string;
+  file_name: string;
+  chassis_number: string;
+  order_number: string;
+  problem_category: string;
+  reason: string;
+  assigned_to: number | null;
+  assigned_to_name: string | null;
+  status: string;
+  created_by: number | null;
+  created_at: string | null;
+}
+
+export interface PortalSubmissionInput {
+  type: PortalSubmissionType;
+  name?: string;
+  email?: string;
+  phone?: string;
+  business_name?: string;
+  address?: string;
+  years_in_business?: string;
+  oem_dealer?: string;
+  province?: string;
+  city?: string;
+  property_ownership?: string;
+  structure?: string;
+  file_name?: string;
+  chassis_number?: string;
+  order_number?: string;
+  problem_category?: string;
+  reason?: string;
+  created_by?: number | null;
+}
+
+export interface PortalSubmissionFilter {
+  type?: PortalSubmissionType;
+  assigned_to?: number;
+  restrict_to?: number;
+  search?: string;
+}
+
+export interface LoginInput {
+  email: string;
+  password: string;
+}
+
+/** Response of POST /auth/register-dealer (public dealership form signup). */
+export interface DealerRegistrationResult {
+  data: ApiStaffUser;
+  /** Working password for the account (generated or existing). */
+  password: string | null;
+  message: string;
+}
+
+export interface DealerRegistrationInput {
+  first_name?: string;
+  last_name?: string;
+  email: string;
+  phone?: string;
+  /** Dealership Code field from the registration form (stored as system_id). */
+  dealership_code?: string;
+}
+
+export interface ApiActivity {
+  id: number;
+  type: string;
+  title: string;
+  detail: string | null;
+  created_at: string;
+}
+
+export type CampaignStatus = 'active' | 'paused' | 'canceled' | 'finished';
+
+export interface ApiCampaign {
+  id: number;
+  name: string;
+  status: CampaignStatus;
+  description: string | null;
+  created_at: string | null;
+}
+
+export interface ApiWorkflow {
+  id: number;
+  name: string;
+  status: WorkflowStatus;
+  description: string | null;
+  created_at: string | null;
+}
+
+export type WorkflowStatus = 'active' | 'finished';
+
+export interface Opportunity {
+  id: number;
+  contact_id: number;
+  name: string;
+  pipeline: string;
+  stage: string;
+  status: string;
+  value: string;
+  business_name: string;
+  source: string | null;
+  expected_close_date: string | null;
+  tags: string[];
+  created_at: string | null;
+}
+
+export interface TaskItem {
+  id: number;
+  contact_id: number;
+  title: string;
+  status: string;
+  due_date: string;
+  created_at: string | null;
+}
+
+export type PropertyType = 'Residential' | 'Commercial' | 'Industrial' | 'Plot';
+export type PropertySaleStatus = 'Sold' | 'UnSold';
+export type PropertyStatus = 'Active' | 'Inactive';
+export type PropertyPurpose = 'Sell' | 'Rent';
+
+export interface Property {
+  id: number;
+  name: string;
+  code: string;
+  property_type: PropertyType;
+  subtype: string;
+  purpose: PropertyPurpose;
+  floor: string;
+  block: string;
+  registration_no: string;
+  current_status: PropertySaleStatus;
+  status: PropertyStatus;
+  sale_price: number;
+  currency: string;
+  installment_available: number;
+  advance_amount: number;
+  installment_count: number;
+  monthly_installment: number;
+  balloon_payment_available: number;
+  balloon_amount: number;
+  balloon_payment_count: number;
+  balloting_fee_available: number;
+  balloting_fee: number;
+  possession_fee_available: number;
+  possession_fee: number;
+  development_fee_available: number;
+  development_fee: number;
+  ready_for_possession: number;
+  bedrooms: string;
+  bathrooms: string;
+  amenities: string;
+  video_url: string;
+  contact_email: string;
+  contact_mobile: string;
+  contact_landline: string;
+  original_price: number;
+  discount: number;
+  payment_plan: string;
+  customer: string;
+  agent: string;
+  sale_date: string | null;
+  booking_date: string | null;
+  transfer_status: string;
+  transfer_date: string | null;
+  transfer_from: string;
+  transfer_to: string;
+  buyback_status: string;
+  buyback_price: number;
+  buyback_requested_on: string | null;
+  buyback_approved_on: string | null;
+  address: string;
+  city: string;
+  area: string;
+  size: string;
+  unit: string;
+  latitude: number | null;
+  longitude: number | null;
+  description: string | null;
+  created_at: string | null;
+}
+
+export interface PropertyImage {
+  id: number;
+  property_id: number;
+  name: string;
+  size: number;
+  mime: string;
+  created_at: string | null;
+}
+
+export interface PropertyFilters {
+  search?: string;
+  property_type?: string;
+  current_status?: string;
+  status?: string;
+  floor?: string;
+  block?: string;
+}
+
+export interface Note {
+  id: number;
+  contact_id: number;
+  title: string;
+  content: string | null;
+  author: string;
+  note_color: string | null;
+  attachments: string[];
+  associated_to: string | null;
+  created_at: string | null;
+}
+
+export interface Appointment {
+  id: number;
+  contact_id: number;
+  title: string;
+  calendar: string;
+  host: string;
+  date: string;
+  start_time: string;
+  end_time: string;
+  location: string;
+  status: string;
+  notes: string | null;
+  category: string;
+  created_at: string | null;
+}
+
+/** Metadata for a document uploaded against a contact (bytes live server-side). */
+export interface ContactDocument {
+  id: number;
+  contact_id: number;
+  name: string;
+  size: number;
+  mime: string;
+  tab: 'internal' | 'sent' | 'received' | string;
+  created_at: string | null;
+}
+
+export interface ListParams {
+  search?: string;
+  tag?: string;
+  type?: string;
+  lead?: number;
+  sort?: string;
+  dir?: string;
+  /** When set, only contacts assigned to / followed by this staff id are returned. */
+  restrict_to?: number;
+}
+
+export interface CreateContactInput {
+  first_name?: string;
+  last_name?: string;
+  name?: string;
+  phone?: string;
+  email?: string;
+  business_name?: string;
+  contact_type?: string;
+  avatar_color?: string;
+  avatar_data?: string | null;
+  tags?: string[];
+  custom_fields?: Record<string, unknown>;
+  /**
+   * Staff id of whoever is creating the record. The server stamps this as the
+   * contact's owner so non-admins can see what they add (admins are ignored so
+   * their leads still land in the unassigned pool).
+   */
+  created_by?: number | null;
+}
+
+export interface UpdateContactInput {
+  first_name?: string;
+  last_name?: string;
+  phone?: string;
+  email?: string;
+  business_name?: string;
+  contact_type?: string;
+  avatar_data?: string | null;
+  notes?: string;
+  assigned_to?: number | null;
+  tags?: string[];
+  custom_fields?: Record<string, unknown>;
+  [k: string]: unknown;
+}
+
+/**
+ * Same-origin API base, auto-detecting the app's sub-directory.
+ * Derives the path from the current URL so it works regardless of the
+ * deployment folder name (e.g. /expert-builders/, /expert-builders-dev/, or root /).
+ */
+function detectApiBases(): string[] {
+  const path = window.location.pathname;
+  const dir = path.substring(0, path.lastIndexOf('/') + 1);
+  const bases = [
+    `${dir}api/index.php`,
+    '/api/index.php',
+    // Absolute fallback so the built APK (Capacitor local:// or http://localhost
+    // origin) can still reach the live API instead of a dead local path.
+    'https://hifimarketing.co/agency/api/index.php',
+  ];
+  return [...new Set(bases)];
+}
+
+export const API_BASE = (() => {
+  const path = window.location.pathname;
+  const dir = path.substring(0, path.lastIndexOf('/') + 1);
+  return `${dir}api/index.php`;
+})();
+
+/** Absolute live API base, used by the Capacitor APK when the local path resolves to a dead origin. */
+export const ABSOLUTE_API_BASE = 'https://hifimarketing.co/agency/api/index.php';
+
+/** Direct same-origin URL for viewing (inline) or downloading a stored document. */
+export function documentFileUrl(id: number, download = false): string {
+  return `${API_BASE}/documents/${id}${download ? '/download' : ''}`;
+}
+
+let workingBase: string | null = null;
+
+/** Carries the HTTP status so callers can tell "endpoint not deployed" from a real API error. */
+class ApiError extends Error {
+  constructor(message: string, readonly status: number) {
+    super(message);
+    this.name = 'ApiError';
+  }
+}
+
+async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
+  const bases = Array.from(
+    new Set([workingBase, API_BASE].concat(detectApiBases()).filter(Boolean) as string[])
+  );
+
+  let lastErr: Error | null = null;
+
+  for (const base of bases) {
+    try {
+      const res = await fetch(`${base}${path}`, {
+        headers: { 'Content-Type': 'application/json' },
+        ...options,
+      });
+
+      const text = await res.text();
+      let payload: unknown = null;
+      let parseFailed = false;
+      if (text) {
+        try {
+          payload = JSON.parse(text);
+        } catch {
+          parseFailed = true;
+        }
+      }
+
+      if (res.ok) {
+        // A 2xx response carrying HTML (e.g. the SPA fallback page) means we
+        // did NOT reach the real API — try the next base instead.
+        if (parseFailed && text.trim().length > 0) {
+          lastErr = new Error(`Non-JSON response from ${base}${path} (HTTP ${res.status})`);
+          continue;
+        }
+        workingBase = base;
+        return payload as T;
+      }
+
+      // A JSON body means we reached the real API (e.g. a 4xx/5xx error),
+      // so surface that error instead of trying other bases.
+      if (payload !== null) {
+        const msg = (payload as { error?: string })?.error ?? `HTTP ${res.status}`;
+        throw new ApiError(msg, res.status);
+      }
+
+      lastErr = new Error(`Invalid JSON from ${base}${path} (HTTP ${res.status})`);
+    } catch (err) {
+      lastErr = err as Error;
+    }
+  }
+
+  throw lastErr ?? new Error(`Unable to reach the CRM API from ${window.location.origin}`);
+}
+
+function toQuery(params: ListParams): string {
+  const q = new URLSearchParams();
+  Object.entries(params).forEach(([k, v]) => {
+    if (v !== undefined && v !== '' && v !== null) q.set(k, String(v));
+  });
+  const s = q.toString();
+  return s ? `?${s}` : '';
+}
+
+/**
+ * The property module talks to the API first. If the API is unreachable or has
+ * no `properties` resource (older api/index.php on the proxied host), it falls
+ * back to a browser-local store so the module still works in dev. Real API
+ * errors (validation, 4xx/5xx) are never swallowed — only reachability failures.
+ */
+let propertiesOffline = false;
+
+function isUnreachable(err: unknown): boolean {
+  // 404 on an API that answers JSON means the resource is not deployed there.
+  if ((err as { status?: number })?.status === 404) return true;
+  const msg = (err as Error)?.message ?? '';
+  return /failed to fetch|networkerror|non-json response|invalid json from|unable to reach the crm api|load failed/i.test(
+    msg,
+  );
+}
+
+function withFallback<T>(net: () => Promise<T>, local: () => Promise<T>): Promise<T> {
+  if (propertiesOffline) return local();
+  return net().then(
+    (res) => {
+      propertiesOffline = false;
+      return res;
+    },
+    (err) => (isUnreachable(err) ? ((propertiesOffline = true), local()) : Promise.reject(err)),
+  );
+}
+
+/** Pull the trailing sequence number out of a code: "7" → 7, "Expert Inv 007" → 7. */
+function codeSequenceNumber(code: string): number {
+  const m = /(\d+)$/.exec(code ?? '');
+  if (!m) return 0;
+  const n = Number(m[1]);
+  return Number.isInteger(n) ? n : 0;
+}
+
+/** Property codes run Expert Inv 001, 002, ... so the next free one is the highest + 1. */
+function nextPropertyCode(rows: Property[]): string {
+  const highest = rows.reduce((max, p) => Math.max(max, codeSequenceNumber(p.code ?? '')), 0);
+  return `Expert Inv ${String(highest + 1).padStart(3, '0')}`;
+}
+
+/** Rows already tried for a code backfill, so a failing server is not hammered. */
+const codeFillAttempted = new Set<number>();
+
+export const api = {
+  listContacts: (params: ListParams = {}) =>
+    request<{ data: ApiContact[]; count: number }>(`/contacts${toQuery(params)}`),
+
+  getContact: (id: number) => request<{ data: ApiContact }>(`/contacts/${id}`),
+
+  listLeads: (params: ListParams = {}) =>
+    request<{ data: ApiContact[]; count: number }>(`/leads${toQuery(params)}`),
+
+  listTags: () => request<{ data: ApiTag[] }>('/tags'),
+
+  listCampaigns: (status?: CampaignStatus) =>
+    request<{ data: ApiCampaign[]; count: number }>(`/campaigns${status ? `?status=${status}` : ''}`),
+
+  listWorkflows: (status?: CampaignStatus) =>
+    request<{ data: ApiWorkflow[]; count: number }>(`/workflows${status ? `?status=${status}` : ''}`),
+
+  createContact: (input: CreateContactInput) =>
+    request<{ data: { id: number }; message: string }>('/contacts', {
+      method: 'POST',
+      body: JSON.stringify(input),
+    }),
+
+  deleteContact: (id: number) =>
+    request<{ message: string }>(`/contacts/${id}`, { method: 'DELETE' }),
+
+  bulkDelete: (ids: number[]) =>
+    request<{ message: string }>('/contacts/bulk-delete', {
+      method: 'POST',
+      body: JSON.stringify({ ids }),
+    }),
+
+  restoreContact: (id: number) =>
+    request<{ message: string }>(`/maintenance/restore-contact/${id}`, { method: 'POST' }),
+
+  listOpportunities: (contactId: number) =>
+    request<{ data: Opportunity[]; count: number }>(`/contacts/${contactId}/opportunities`),
+
+  createOpportunity: (contactId: number, input: Partial<Opportunity>) =>
+    request<{ data: { id: number }; message: string }>(`/contacts/${contactId}/opportunities`, {
+      method: 'POST',
+      body: JSON.stringify(input),
+    }),
+
+  deleteOpportunity: (id: number) =>
+    request<{ message: string }>(`/opportunities/${id}`, { method: 'DELETE' }),
+
+  /* ------------------- PROPERTIES ------------------- */
+
+  listProperties: (filters: PropertyFilters = {}) =>
+    withFallback(
+      () => request<{ data: Property[]; count: number }>(`/properties${toQuery(filters)}`),
+      () => localListProperties(filters),
+    ),
+
+  getProperty: (id: number) =>
+    withFallback(
+      () => request<{ data: Property }>(`/properties/${id}`),
+      () => localGetProperty(id),
+    ),
+
+  createProperty: async (input: Partial<Property>) => {
+    const body: Partial<Property> = { ...input };
+    /* Codes are sequential, so hand out the next number instead of storing a blank. */
+    if (!body.code) {
+      try {
+        const list = await api.listProperties();
+        body.code = nextPropertyCode(list.data ?? []);
+      } catch {
+        /* listing failed — the backend falls back to its own counter */
+      }
+    }
+    return withFallback(
+      () =>
+        request<{ data: Property; message: string }>('/properties', {
+          method: 'POST',
+          body: JSON.stringify(body),
+        }),
+      () => localCreateProperty(body as Record<string, unknown>),
+    );
+  },
+
+  /** Listings saved before codes existed: give them the next sequential number once. */
+  fillPropertyCodes: async (rows: Property[]) => {
+    let next =
+      rows.reduce((max, p) => Math.max(max, codeSequenceNumber(p.code ?? '')), 0) + 1;
+    const out: Property[] = [];
+    for (const row of rows) {
+      if (row.code || codeFillAttempted.has(row.id)) {
+        out.push(row);
+        continue;
+      }
+      codeFillAttempted.add(row.id);
+      const code = `Expert Inv ${String(next++).padStart(3, '0')}`;
+      /* Older API builds need the whole row in the body, newer ones only the code. */
+      const attempts: Partial<Property>[] = [{ code }, { ...row, code }];
+      let filled = { ...row, code };
+      for (const attempt of attempts) {
+        try {
+          const res = await api.updateProperty(row.id, attempt);
+          filled = res.data ?? filled;
+          break;
+        } catch {
+          /* try the next payload shape */
+        }
+      }
+      out.push(filled);
+    }
+    return out;
+  },
+
+  updateProperty: (id: number, input: Partial<Property>) =>
+    withFallback(
+      () =>
+        request<{ data: Property; message: string }>(`/properties/${id}`, {
+          method: 'PUT',
+          body: JSON.stringify(input),
+        }),
+      () => localUpdateProperty(id, input as Record<string, unknown>),
+    ),
+
+  deleteProperty: (id: number) =>
+    withFallback(
+      () => request<{ message: string }>(`/properties/${id}`, { method: 'DELETE' }),
+      () => localDeleteProperty(id),
+    ),
+
+  listPropertyImages: (id: number) =>
+    withFallback(
+      () => request<{ data: PropertyImage[]; count: number }>(`/properties/${id}/images`),
+      () => localListPropertyImages(id),
+    ),
+
+  getPropertyImage: (id: number, imageId: number) =>
+    withFallback(
+      () => request<{ data: string; mime: string; name: string }>(`/properties/${id}/images/${imageId}`),
+      () => localGetPropertyImage(id, imageId),
+    ),
+
+  createPropertyImage: (id: number, input: { data: string; name: string }) =>
+    withFallback(
+      () =>
+        request<{ data: { id: number }; message: string }>(`/properties/${id}/images`, {
+          method: 'POST',
+          body: JSON.stringify(input),
+        }),
+      () => localCreatePropertyImage(id, input),
+    ),
+
+  deletePropertyImage: (id: number, imageId: number) =>
+    withFallback(
+      () => request<{ message: string }>(`/properties/${id}/images/${imageId}`, { method: 'DELETE' }),
+      () => localDeletePropertyImage(id, imageId),
+    ),
+
+  listTasks: (contactId: number) =>
+    request<{ data: TaskItem[]; count: number }>(`/contacts/${contactId}/tasks`),
+
+  createTask: (contactId: number, input: Partial<TaskItem>) =>
+    request<{ data: { id: number }; message: string }>(`/contacts/${contactId}/tasks`, {
+      method: 'POST',
+      body: JSON.stringify(input),
+    }),
+
+  deleteTask: (id: number) =>
+    request<{ message: string }>(`/tasks/${id}`, { method: 'DELETE' }),
+
+  listNotes: (contactId: number) =>
+    request<{ data: Note[]; count: number }>(`/contacts/${contactId}/notes`),
+
+  createNote: (contactId: number, input: Partial<Note>) =>
+    request<{ data: { id: number }; message: string }>(`/contacts/${contactId}/notes`, {
+      method: 'POST',
+      body: JSON.stringify(input),
+    }),
+
+  deleteNote: (id: number) =>
+    request<{ message: string }>(`/notes/${id}`, { method: 'DELETE' }),
+
+  listAppointments: (contactId: number) =>
+    request<{ data: Appointment[]; count: number }>(`/contacts/${contactId}/appointments`),
+
+  createAppointment: (contactId: number, input: Partial<Appointment>) =>
+    request<{ data: { id: number }; message: string }>(`/contacts/${contactId}/appointments`, {
+      method: 'POST',
+      body: JSON.stringify(input),
+    }),
+
+  deleteAppointment: (id: number) =>
+    request<{ message: string }>(`/appointments/${id}`, { method: 'DELETE' }),
+
+  listAllAppointments: () =>
+    request<{ data: Appointment[]; count: number }>('/appointments'),
+
+  listDocuments: (contactId: number) =>
+    request<{ data: ContactDocument[]; count: number }>(`/contacts/${contactId}/documents`),
+
+  createDocument: (
+    contactId: number,
+    input: { name: string; size: number; mime: string; tab?: string; data: string }
+  ) =>
+    request<{ data: { id: number }; message: string }>(`/contacts/${contactId}/documents`, {
+      method: 'POST',
+      body: JSON.stringify(input),
+    }),
+
+  deleteDocument: (id: number) =>
+    request<{ message: string }>(`/documents/${id}`, { method: 'DELETE' }),
+
+  listStaff: () => request<{ data: ApiStaffUser[]; count: number }>('/staff'),
+
+  getStaff: (id: number) => request<{ data: ApiStaffUser }>(`/staff/${id}`),
+
+  createStaff: (input: StaffInput) =>
+    request<{ data: { id: number }; message: string }>('/staff', {
+      method: 'POST',
+      body: JSON.stringify(input),
+    }),
+
+  updateStaff: (id: number, input: StaffInput) =>
+    request<{ data: { id: number }; message: string }>(`/staff/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(input),
+    }),
+
+  deleteStaff: (id: number) =>
+    request<{ message: string }>(`/staff/${id}`, { method: 'DELETE' }),
+
+  updateContact: (id: number, input: UpdateContactInput) =>
+    request<{ data: { id: number }; message: string }>(`/contacts/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(input),
+    }),
+
+  listFollowers: (contactId: number) =>
+    request<{ data: ApiFollower[]; count: number }>(`/contacts/${contactId}/followers`),
+
+  addFollower: (contactId: number, staffId: number) =>
+    request<{ message: string }>(`/contacts/${contactId}/followers`, {
+      method: 'POST',
+      body: JSON.stringify({ staff_id: staffId }),
+    }),
+
+  removeFollower: (contactId: number, staffId: number) =>
+    request<{ message: string }>(`/contacts/${contactId}/followers/${staffId}`, {
+      method: 'DELETE',
+    }),
+
+  listActivities: (contactId: number) =>
+    request<{ data: ApiActivity[]; count: number }>(`/contacts/${contactId}/activities`),
+
+  createActivity: (contactId: number, input: { type: string; title: string; detail?: string }) =>
+    request<{ data: { id: number }; message: string }>(`/contacts/${contactId}/activities`, {
+      method: 'POST',
+      body: JSON.stringify(input),
+    }),
+
+  /* ------------------- AUTH ------------------- */
+
+  login: (input: LoginInput) =>
+    request<{ data: ApiStaffUser; message: string }>('/auth', {
+      method: 'POST',
+      body: JSON.stringify(input),
+    }),
+
+  /**
+   * Find-or-create the Dealer staff account for a dealership registration
+   * submission. Returns the account together with its working password so
+   * the public form page can log the new dealer in automatically.
+   */
+  registerDealer: (input: DealerRegistrationInput) =>
+    request<DealerRegistrationResult>('/auth/register-dealer', {
+      method: 'POST',
+      body: JSON.stringify(input),
+    }),
+
+  /**
+   * One-click login from the approval email. Exchanges a signed token for a
+   * normal session payload; the server rejects expired/invalid tokens and
+   * accounts that are still pending admin approval.
+   */
+  magicLogin: (token: string) =>
+    request<{ data: ApiStaffUser; message: string }>('/auth/magic-login', {
+      method: 'POST',
+      body: JSON.stringify({ token }),
+    }),
+
+  /* ------------------- PORTAL SUBMISSIONS ------------------- */
+
+  listPortalSubmissions: (params: PortalSubmissionFilter = {}) => {
+    const q = new URLSearchParams();
+    Object.entries(params).forEach(([k, v]) => {
+      if (v !== undefined && v !== '' && v !== null) q.set(k, String(v));
+    });
+    const qs = q.toString();
+    return request<{ data: ApiPortalSubmission[]; count: number }>(
+      `/submissions${qs ? `?${qs}` : ''}`
+    );
+  },
+
+  createPortalSubmission: (input: PortalSubmissionInput) =>
+    request<{ data: ApiPortalSubmission; message: string }>('/submissions', {
+      method: 'POST',
+      body: JSON.stringify(input),
+    }),
+
+  assignPortalSubmission: (id: number, assignedTo: number) =>
+    request<{ data: ApiPortalSubmission; message: string }>(`/submissions/${id}/assign`, {
+      method: 'POST',
+      body: JSON.stringify({ assigned_to: assignedTo }),
+    }),
+
+  deletePortalSubmission: (id: number) =>
+    request<{ message: string }>(`/submissions/${id}`, { method: 'DELETE' }),
+
+  /** Current plain password of an account (for "view password" in settings). */
+  revealPassword: (email: string) =>
+    request<{ data: { password: string | null } }>('/auth/reveal-password', {
+      method: 'POST',
+      body: JSON.stringify({ email }),
+    }),
+
+  /**
+   * Admin action (Settings -> My Staff): approve a pending account so its
+   * owner can log in. The API also notifies the user on the portal + email.
+   */
+  approveStaff: (id: number) =>
+    request<{ data: ApiStaffUser; message: string }>(`/staff/${id}/approve`, {
+      method: 'POST',
+    }),
+
+  /* ------------------- NOTIFICATIONS ------------------- */
+
+  listNotifications: (staffId: number, unreadOnly = false) =>
+    request<{ data: ApiNotification[]; count: number }>(
+      `/notifications?staff_id=${staffId}${unreadOnly ? '&unread=1' : ''}`
+    ),
+
+  unreadCount: (staffId: number) =>
+    request<{ data: { unread: number } }>(`/notifications/unread-count?staff_id=${staffId}`),
+
+  markNotificationRead: (id: number) =>
+    request<{ message: string }>(`/notifications/${id}/read`, {
+      method: 'POST',
+      body: '{}',
+    }),
+
+  markAllNotificationsRead: (staffId: number) =>
+    request<{ message: string }>('/notifications/read-all', {
+      method: 'POST',
+      body: JSON.stringify({ staff_id: staffId }),
+    }),
+
+  createNotification: (input: {
+    staff_ids: number[];
+    contact_id?: number | null;
+    type?: string;
+    title: string;
+    detail?: string;
+  }) =>
+    request<{ data: { ids: number[]; count: number }; message: string }>('/notifications', {
+      method: 'POST',
+      body: JSON.stringify(input),
+    }),
+
+  /* ------------------- DEALER / FRANCHISE DASHBOARD ------------------- */
+
+  dealerDashboardSummary: () =>
+    request<{ data: DealerDashboardSummary }>('/dealer-dashboard/summary'),
+
+  dealerLeads: (dealerId: number, status?: DealerLeadStatus) =>
+    request<{ data: DealerLead[]; count: number }>(
+      `/dealer-dashboard/leads?dealer_id=${dealerId}${status ? `&status=${status}` : ''}`
+    ),
+
+  myLeads: (staffId: number, status?: DealerLeadStatus) =>
+    request<{ data: DealerLead[]; count: number }>(
+      `/dealer-dashboard/my-leads?staff_id=${staffId}${status ? `&status=${status}` : ''}`
+    ),
+
+  dealerUnassignedLeads: () => request<{ data: ApiContact[]; count: number }>('/dealer-dashboard/unassigned'),
+
+  assignLeadsToDealer: (input: { dealer_id: number; contact_ids?: number[]; filter?: DealerLeadFilter }) =>
+    request<{ data: { assigned: number }; message: string }>('/dealer-dashboard/assign', {
+      method: 'POST',
+      body: JSON.stringify(input),
+    }),
+
+  updateDealerLeadStatus: (
+    contactId: number,
+    input: {
+      dealer_id: number;
+      status: DealerLeadStatus;
+      response_channel?: string;
+      response_note?: string | null;
+    }
+  ) =>
+    request<{ message: string }>(`/dealer-dashboard/leads/${contactId}/status`, {
+      method: 'PUT',
+      body: JSON.stringify(input),
+    }),
+
+  bulkUpdateDealerLeadStatus: (input: {
+    dealer_id: number;
+    contact_ids: number[];
+    status: DealerLeadStatus;
+    response_channel?: string;
+    response_note?: string | null;
+  }) =>
+    request<{ data: { updated: number }; message: string }>('/dealer-dashboard/bulk-status', {
+      method: 'POST',
+      body: JSON.stringify(input),
+    }),
+
+  /* ------------------- SMART LISTS ------------------- */
+
+  uploadFormImage: (image: string) =>
+    request<{ data: { id: number } }>('/form-images', {
+      method: 'POST',
+      body: JSON.stringify({ image }),
+    }),
+
+  listSmartLists: (userId: number) =>
+    request<{ data: ApiSmartList[]; count: number }>(`/smart-lists?user_id=${userId}`),
+
+  createSmartList: (input: SmartListInput) =>
+    request<{ data: ApiSmartList; message: string }>('/smart-lists', {
+      method: 'POST',
+      body: JSON.stringify(input),
+    }),
+
+  updateSmartList: (id: number, input: SmartListInput) =>
+    request<{ data: ApiSmartList; message: string }>(`/smart-lists/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(input),
+    }),
+
+  deleteSmartList: (id: number, userId: number) =>
+    request<{ message: string }>(`/smart-lists/${id}?user_id=${userId}`, {
+      method: 'DELETE',
+    }),
+
+  duplicateSmartList: (id: number, userId: number) =>
+    request<{ data: ApiSmartList; message: string }>(`/smart-lists/${id}/duplicate`, {
+      method: 'POST',
+      body: JSON.stringify({ user_id: userId }),
+    }),
+
+  /* ------------------- FORM BUILDER (persisted) ------------------- */
+
+  listForms: () => request<{ data: ApiSmartForm[]; count: number }>('/forms'),
+
+  /** Public single-form fetch — powers short share links (#/f/{id}), no login needed. */
+  getPublicForm: (id: number) => request<{ data: ApiSmartForm }>(`/forms/${id}`),
+
+  createForm: (input: SmartFormInput) =>
+    request<{ data: ApiSmartForm; message: string }>('/forms', {
+      method: 'POST',
+      body: JSON.stringify(input),
+    }),
+
+  updateForm: (id: number, input: SmartFormInput) =>
+    request<{ data: ApiSmartForm; message: string }>(`/forms/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(input),
+    }),
+
+  deleteForm: (id: number) =>
+    request<{ message: string }>(`/forms/${id}`, { method: 'DELETE' }),
+
+  /* ------------------- SALES TAX INVOICES ------------------- */
+
+  listInvoices: (params: { search?: string; created_by?: number } = {}) =>
+    request<{ data: ApiInvoice[]; count: number }>(`/invoices${toQuery(params)}`),
+
+  nextInvoiceNumber: () => request<{ data: { invoice_no: string } }>('/invoices/next-number'),
+
+  createInvoice: (input: InvoiceInput) =>
+    request<{ data: ApiInvoice; message: string }>('/invoices', {
+      method: 'POST',
+      body: JSON.stringify(input),
+    }),
+
+  updateInvoice: (id: number, input: InvoiceInput) =>
+    request<{ data: ApiInvoice; message: string }>(`/invoices/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(input),
+    }),
+
+  deleteInvoice: (id: number) =>
+    request<{ message: string }>(`/invoices/${id}`, { method: 'DELETE' }),
+
+  /* ------------------- RECEIPT VOUCHERS ------------------- */
+
+  listReceipts: (params: { search?: string; created_by?: number } = {}) =>
+    request<{ data: ApiReceipt[]; count: number }>(`/receipts${toQuery(params)}`),
+
+  nextReceiptNumber: () => request<{ data: { receipt_no: string } }>('/receipts/next-number'),
+
+  createReceipt: (input: ReceiptInput) =>
+    request<{ data: ApiReceipt; message: string }>('/receipts', {
+      method: 'POST',
+      body: JSON.stringify(input),
+    }),
+
+  updateReceipt: (id: number, input: ReceiptInput) =>
+    request<{ data: ApiReceipt; message: string }>(`/receipts/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(input),
+    }),
+
+  deleteReceipt: (id: number) =>
+    request<{ message: string }>(`/receipts/${id}`, { method: 'DELETE' }),
+
+  /* ------------------- ACCOUNT STATEMENTS ------------------- */
+
+  listAccountStatements: (params: { search?: string; created_by?: number } = {}) =>
+    request<{ data: ApiAccountStatement[]; count: number }>(
+      `/account-statements${toQuery(params)}`
+    ),
+
+  getAccountStatement: (id: number) =>
+    request<{ data: ApiAccountStatement }>(`/account-statements/${id}`),
+
+  createAccountStatement: (input: AccountStatementInput) =>
+    request<{ data: ApiAccountStatement; message: string }>('/account-statements', {
+      method: 'POST',
+      body: JSON.stringify(input),
+    }),
+
+  updateAccountStatement: (id: number, input: AccountStatementInput) =>
+    request<{ data: ApiAccountStatement; message: string }>(`/account-statements/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(input),
+    }),
+
+  deleteAccountStatement: (id: number) =>
+    request<{ message: string }>(`/account-statements/${id}`, { method: 'DELETE' }),
+
+  addStatementRow: (statementId: number, input: StatementRowInput) =>
+    request<{ data: ApiAccountStatement; message: string }>(
+      `/account-statements/${statementId}/rows`,
+      { method: 'POST', body: JSON.stringify(input) }
+    ),
+
+  updateStatementRow: (statementId: number, rowId: number, input: StatementRowInput) =>
+    request<{ data: ApiAccountStatement; message: string }>(
+      `/account-statements/${statementId}/rows/${rowId}`,
+      { method: 'PUT', body: JSON.stringify(input) }
+    ),
+
+  deleteStatementRow: (statementId: number, rowId: number) =>
+    request<{ message: string }>(`/account-statements/${statementId}/rows/${rowId}`, {
+      method: 'DELETE',
+    }),
+
+  generateStatementSchedule: (statementId: number) =>
+    request<{ data: ApiAccountStatement; message: string }>(
+      `/account-statements/${statementId}/schedule`,
+      { method: 'POST', body: JSON.stringify({}) }
+    ),
+};
